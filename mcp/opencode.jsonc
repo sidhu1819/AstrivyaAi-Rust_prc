@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "filesystem": {
+        "type": "local",
+        "command": [
+          "cmd",
+          "/c",
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "--confine-roots",
+          "C:\\Users\\siddhartha\\desktop\\astrivya-ai\\mcp"
+        ]
+      }
+    }
+  }
+}
