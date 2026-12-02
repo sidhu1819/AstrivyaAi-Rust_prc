@@ -14,33 +14,33 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-// Represents one memory
+
 #[derive(Clone, Serialize, Deserialize)]
 struct Memory {
     id: u32,
     content: String,
 }
 
-// Data stored inside the JSON file
+
 #[derive(Serialize, Deserialize)]
 struct PersistedData {
     memories: Vec<Memory>,
     next_id: u32,
 }
 
-// Request body
+
 #[derive(Deserialize)]
 struct CreateMemory {
     content: String,
 }
 
-// Search query
+
 #[derive(Deserialize)]
 struct SearchQuery {
     q: String,
 }
 
-// Memory storage engine
+
 struct MemoryStore {
     memories: HashMap<u32, Memory>,
     next_id: u32,
@@ -49,7 +49,7 @@ struct MemoryStore {
 
 impl MemoryStore {
 
-    // Create storage and load existing data
+    
     fn new() -> Self {
         let file_path =
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -66,7 +66,7 @@ impl MemoryStore {
         store
     }
 
-    // Load memories from JSON
+
     fn load_memories(&mut self) {
 
         if !self.file_path.exists() {
@@ -100,7 +100,7 @@ impl MemoryStore {
         }
     }
 
-    // Save memories to JSON
+
     fn save_memories(&self) -> std::io::Result<()> {
 
         let mut memories: Vec<Memory> =
@@ -123,7 +123,7 @@ impl MemoryStore {
         Ok(())
     }
 
-    // Add memory
+
     fn add_memory(&mut self, content: String) -> Memory {
 
         let id = self.next_id;
@@ -140,12 +140,12 @@ impl MemoryStore {
         memory
     }
 
-    // Get memory
+
     fn get_memory(&self, id: u32) -> Option<Memory> {
         self.memories.get(&id).cloned()
     }
 
-    // List memories
+
     fn list_memories(&self) -> Vec<Memory> {
 
         let mut memories: Vec<Memory> =
@@ -156,12 +156,11 @@ impl MemoryStore {
         memories
     }
 
-    // Delete memory
     fn delete_memory(&mut self, id: u32) -> bool {
         self.memories.remove(&id).is_some()
     }
 
-    // Search memories
+
     fn search_memory(&self, keyword: &str) -> Vec<Memory> {
 
         let keyword = keyword.to_lowercase();
@@ -176,7 +175,7 @@ impl MemoryStore {
     }
 }
 
-// POST /memories
+
 async fn add_memory(
     State(store): State<Arc<Mutex<MemoryStore>>>,
     Json(payload): Json<CreateMemory>,
@@ -196,7 +195,7 @@ async fn add_memory(
     Ok(Json(memory))
 }
 
-// GET /memories
+
 async fn list_memories(
     State(store): State<Arc<Mutex<MemoryStore>>>,
 ) -> Json<Vec<Memory>> {
@@ -206,7 +205,7 @@ async fn list_memories(
     Json(store.list_memories())
 }
 
-// GET /memories/:id
+
 async fn get_memory(
     State(store): State<Arc<Mutex<MemoryStore>>>,
     Path(id): Path<u32>,
@@ -220,7 +219,7 @@ async fn get_memory(
     }
 }
 
-// DELETE /memories/:id
+
 async fn delete_memory(
     State(store): State<Arc<Mutex<MemoryStore>>>,
     Path(id): Path<u32>,
@@ -238,7 +237,7 @@ async fn delete_memory(
     Ok(StatusCode::NO_CONTENT)
 }
 
-// GET /search?q=rust
+
 async fn search_memory(
     State(store): State<Arc<Mutex<MemoryStore>>>,
     Query(query): Query<SearchQuery>,
@@ -249,7 +248,7 @@ async fn search_memory(
     Json(store.search_memory(&query.q))
 }
 
-// Application entry point
+
 #[tokio::main]
 async fn main() {
 
